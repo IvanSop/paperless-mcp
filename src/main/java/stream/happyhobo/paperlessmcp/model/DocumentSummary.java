@@ -6,6 +6,7 @@ import stream.happyhobo.paperlessmcp.api.ApiDocument;
 
 public record DocumentSummary(
 		Long id,
+		String url,
 		String title,
 		String created,
 		String added,
@@ -20,9 +21,10 @@ public record DocumentSummary(
 		String mimeType,
 		SearchHit searchHit) {
 
-	public static DocumentSummary from(ApiDocument document) {
+	public static DocumentSummary from(ApiDocument document, String publicUrl) {
 		return new DocumentSummary(
 				document.id(),
+				PublicUrls.document(publicUrl, document.id()),
 				document.title(),
 				document.created(),
 				document.added(),

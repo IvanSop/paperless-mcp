@@ -42,12 +42,14 @@ class OtherToolsTests {
 				  "sanity_check": {"status": "OK", "error": "", "last_run": "2024-01-01T00:00:00Z"}
 				}
 				""");
-		PaperlessProperties properties = new PaperlessProperties(this.server.url(), "test-token", null, null);
+		PaperlessProperties properties = new PaperlessProperties(this.server.url(),
+				"https://paperless.example.com", "test-token", null, null);
 		SystemTools tools = new SystemTools(this.server.client(), properties);
 
 		SystemStatusResponse status = tools.systemStatus();
 
 		assertThat(status.version()).isEqualTo("2.20.0");
+		assertThat(status.url()).isEqualTo("https://paperless.example.com");
 		assertThat(status.storage().available()).isEqualTo(40);
 		assertThat(status.database().status()).isEqualTo("OK");
 		assertThat(status.tasks().celeryStatus()).isEqualTo("OK");
@@ -69,12 +71,16 @@ class OtherToolsTests {
 				  "workflows": [], "custom_fields": []
 				}
 				""");
-		SearchTools tools = new SearchTools(this.server.client());
+		PaperlessProperties properties = new PaperlessProperties(this.server.url(),
+				"https://paperless.example.com", "test-token", null, null);
+		SearchTools tools = new SearchTools(this.server.client(), properties);
 
 		SearchResult result = tools.search("invoice", true);
 
 		assertThat(result.documents()).hasSize(1);
 		assertThat(result.documents().get(0).title()).isEqualTo("Invoice");
+		assertThat(result.documents().get(0).url())
+			.isEqualTo("https://paperless.example.com/documents/1/details");
 		assertThat(result.tags()).hasSize(1);
 		assertThat(result.correspondents()).hasSize(1);
 		assertThat(result.documentTypes()).hasSize(1);
@@ -108,6 +114,17 @@ class OtherToolsTests {
 			.contains("task_type=consume_file")
 			.contains("page=1")
 			.contains("page_size=25");
+	}
+
+	@Test
+	void publicUrlDefaultsToApiUrlAndDropsTrailingSlash() {
+		PaperlessProperties fallback = new PaperlessProperties("https://internal.example/", null, "token",
+				null, null);
+		assertThat(fallback.publicUrl()).isEqualTo("https://internal.example");
+
+		PaperlessProperties explicit = new PaperlessProperties("http://internal:8000/",
+				" https://paperless.example.com/ ", "token", null, null);
+		assertThat(explicit.publicUrl()).isEqualTo("https://paperless.example.com");
 	}
 
 }

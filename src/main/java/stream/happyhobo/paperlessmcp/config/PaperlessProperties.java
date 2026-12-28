@@ -22,6 +22,9 @@ public record PaperlessProperties(
 		@Pattern(regexp = "https?://.+", message = "paperless.url must start with http:// or https://")
 		String url,
 
+		@Pattern(regexp = "^$|https?://.+", message = "paperless.public-url must start with http:// or https://")
+		String publicUrl,
+
 		@NotBlank(message = "paperless.token is required (set PAPERLESS_TOKEN)")
 		String token,
 
@@ -30,9 +33,16 @@ public record PaperlessProperties(
 		@DefaultValue("30s") Duration readTimeout) {
 
 	public PaperlessProperties {
-		if (url != null) {
-			url = url.replaceAll("/+$", "");
+		url = normalizeBaseUrl(url);
+		publicUrl = (publicUrl == null || publicUrl.isBlank())
+				? url : normalizeBaseUrl(publicUrl);
+	}
+
+	private static String normalizeBaseUrl(String value) {
+		if (value == null) {
+			return null;
 		}
+		return value.trim().replaceAll("/+$", "");
 	}
 
 }

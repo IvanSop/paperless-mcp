@@ -19,6 +19,7 @@ import stream.happyhobo.paperlessmcp.api.ApiMetadata;
 import stream.happyhobo.paperlessmcp.api.ApiNote;
 import stream.happyhobo.paperlessmcp.client.BinaryResponse;
 import stream.happyhobo.paperlessmcp.client.PaperlessClient;
+import stream.happyhobo.paperlessmcp.config.PaperlessProperties;
 import stream.happyhobo.paperlessmcp.model.DocumentDetail;
 import stream.happyhobo.paperlessmcp.model.DocumentMetadata;
 import stream.happyhobo.paperlessmcp.model.DocumentNote;
@@ -34,8 +35,11 @@ public class DocumentTools {
 
 	private final PaperlessClient client;
 
-	public DocumentTools(PaperlessClient client) {
+	private final String publicUrl;
+
+	public DocumentTools(PaperlessClient client, PaperlessProperties properties) {
 		this.client = client;
+		this.publicUrl = properties.publicUrl();
 	}
 
 	@McpTool(
@@ -141,7 +145,9 @@ public class DocumentTools {
 
 		ApiDocumentPage response = this.client.get("/api/documents/", queryParams, ApiDocumentPage.class);
 		List<DocumentSummary> documents = (response.results() == null) ? List.of()
-				: response.results().stream().map(DocumentSummary::from).toList();
+				: response.results().stream()
+					.map(document -> DocumentSummary.from(document, this.publicUrl))
+					.toList();
 		return PageInfo.toResult(response.count(), response.next(), response.previous(), documents, requestedPage,
 				requestedPageSize, "documents");
 	}
@@ -161,7 +167,7 @@ public class DocumentTools {
 			@McpToolParam(description = "Paperless document id", required = true) Integer documentId) {
 		long id = Validation.requirePositiveId((long) (documentId == null ? 0 : documentId), "documentId");
 		ApiDocument document = this.client.get("/api/documents/{id}/", Map.of(), ApiDocument.class, id);
-		return DocumentDetail.from(document);
+		return DocumentDetail.from(document, this.publicUrl);
 	}
 
 	@McpTool(

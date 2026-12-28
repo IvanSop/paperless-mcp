@@ -7,6 +7,7 @@ import stream.happyhobo.paperlessmcp.api.ApiNote;
 
 public record DocumentDetail(
 		Long id,
+		String url,
 		String title,
 		String content,
 		String created,
@@ -27,9 +28,10 @@ public record DocumentDetail(
 		List<CustomFieldValue> customFields,
 		List<DuplicateDocument> duplicateDocuments) {
 
-	public static DocumentDetail from(ApiDocument document) {
+	public static DocumentDetail from(ApiDocument document, String publicUrl) {
 		return new DocumentDetail(
 				document.id(),
+				PublicUrls.document(publicUrl, document.id()),
 				document.title(),
 				document.content(),
 				document.created(),

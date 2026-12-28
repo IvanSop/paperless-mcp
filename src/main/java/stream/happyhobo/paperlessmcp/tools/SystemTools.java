@@ -22,7 +22,7 @@ public class SystemTools {
 
 	public SystemTools(PaperlessClient client, PaperlessProperties properties) {
 		this.client = client;
-		this.baseUrl = properties.url();
+		this.baseUrl = properties.publicUrl();
 	}
 
 	@McpTool(

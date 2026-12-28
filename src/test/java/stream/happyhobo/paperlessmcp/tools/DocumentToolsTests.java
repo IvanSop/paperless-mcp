@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import stream.happyhobo.paperlessmcp.StubPaperlessServer;
+import stream.happyhobo.paperlessmcp.config.PaperlessProperties;
 import stream.happyhobo.paperlessmcp.model.DocumentDetail;
 import stream.happyhobo.paperlessmcp.model.DocumentMetadata;
 import stream.happyhobo.paperlessmcp.model.DocumentNote;
@@ -81,7 +82,7 @@ class DocumentToolsTests {
 	void listsDocumentsWithAllFiltersAndPagination() throws Exception {
 		this.server = new StubPaperlessServer();
 		this.server.onJson("GET", "/api/documents/", DOCUMENT_PAGE);
-		DocumentTools tools = new DocumentTools(this.server.client());
+		DocumentTools tools = tools();
 
 		PagedResult<DocumentSummary> result = tools.listDocuments("invoice", "inv", "title:invoice",
 				List.of(1, 2), List.of(3), "tax", 4, "acme", 5, "bill", 6, 7L, "2024-01-01", "2024-01-31",
@@ -90,6 +91,7 @@ class DocumentToolsTests {
 		assertThat(result.results()).hasSize(2);
 		DocumentSummary first = result.results().get(0);
 		assertThat(first.id()).isEqualTo(101);
+		assertThat(first.url()).isEqualTo("https://paperless.example.com/documents/101/details");
 		assertThat(first.title()).isEqualTo("Invoice");
 		assertThat(first.tagIds()).containsExactly(1, 2);
 		assertThat(first.searchHit().highlights()).contains("Invoice");
@@ -129,7 +131,7 @@ class DocumentToolsTests {
 	@Test
 	void validatesPageAndPageSize() throws Exception {
 		this.server = new StubPaperlessServer();
-		DocumentTools tools = new DocumentTools(this.server.client());
+		DocumentTools tools = tools();
 
 		assertThatThrownBy(() -> tools.listDocuments(null, null, null, null, null, null, null, null, null,
 				null, null, null, null, null, null, null, null, null, null, null, 0, 25))
@@ -160,9 +162,10 @@ class DocumentToolsTests {
 				[{"id": 2, "note": "hello", "format": "markdown", "created": "2024-01-05T10:00:00Z",
 				  "user": {"id": 1, "username": "bob"}}]
 				""");
-		DocumentTools tools = new DocumentTools(this.server.client());
+		DocumentTools tools = tools();
 
 		DocumentDetail detail = tools.getDocument(101);
+		assertThat(detail.url()).isEqualTo("https://paperless.example.com/documents/101/details");
 		assertThat(detail.content()).isEqualTo("OCR text of invoice");
 		assertThat(detail.tagIds()).containsExactly(1, 2);
 		assertThat(detail.notes()).hasSize(1);
@@ -193,7 +196,7 @@ class DocumentToolsTests {
 				request -> StubPaperlessServer.Response.bytes(200, "image/png", new byte[] { 9, 8 }));
 		this.server.on("GET", "/api/documents/101/thumb/",
 				request -> StubPaperlessServer.Response.bytes(200, "image/webp", new byte[] { 7 }));
-		DocumentTools tools = new DocumentTools(this.server.client());
+		DocumentTools tools = tools();
 
 		CallToolResult download = tools.downloadDocument(101, true);
 		assertThat(this.server.lastRequest.get().rawQuery()).contains("original=true");
@@ -214,6 +217,12 @@ class DocumentToolsTests {
 		assertThat(blob.uri()).isEqualTo(uri);
 		assertThat(blob.mimeType()).isEqualTo(mimeType);
 		assertThat(Base64.getDecoder().decode(blob.blob())).isEqualTo(data);
+	}
+
+	private DocumentTools tools() {
+		PaperlessProperties properties = new PaperlessProperties(this.server.url(),
+				"https://paperless.example.com", "test-token", null, null);
+		return new DocumentTools(this.server.client(), properties);
 	}
 
 }

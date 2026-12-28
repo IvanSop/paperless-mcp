@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import stream.happyhobo.paperlessmcp.StubPaperlessServer;
+import stream.happyhobo.paperlessmcp.config.PaperlessProperties;
 import stream.happyhobo.paperlessmcp.model.TagDocumentResult;
 import stream.happyhobo.paperlessmcp.model.UploadResult;
 import stream.happyhobo.paperlessmcp.service.TagResolver;
@@ -118,6 +119,8 @@ class UploadToolsTests {
 		assertThat(result.documentIds()).containsExactly(55);
 		assertThat(result.document()).isNotNull();
 		assertThat(result.document().id()).isEqualTo(55);
+		assertThat(result.document().url())
+			.isEqualTo("https://paperless.example.com/documents/55/details");
 		assertThat(result.message()).contains("New document id(s): [55]").contains("Created tags: [NewTag]");
 
 		assertThat(taskQuery.get()).contains("task_id=task-wait");
@@ -174,6 +177,8 @@ class UploadToolsTests {
 
 		assertThat(result.addedTagIds()).containsExactly(7);
 		assertThat(result.document().tagIds()).containsExactly(1, 7);
+		assertThat(result.document().url())
+			.isEqualTo("https://paperless.example.com/documents/5/details");
 		assertThat(result.message()).contains("Added tag ids [7]").contains("[1, 7]");
 		var patchBody = JsonMapper.builder().build().readTree(this.server.lastRequest.get().bodyText());
 		assertThat(patchBody.get("tags").toString()).isEqualTo("[1,7]");
@@ -221,7 +226,9 @@ class UploadToolsTests {
 
 	private UploadTools tools() {
 		var client = this.server.client();
-		return new UploadTools(client, new TagResolver(client));
+		PaperlessProperties properties = new PaperlessProperties(this.server.url(),
+				"https://paperless.example.com", "test-token", null, null);
+		return new UploadTools(client, new TagResolver(client), properties);
 	}
 
 	private static int countOccurrences(String text, String needle) {

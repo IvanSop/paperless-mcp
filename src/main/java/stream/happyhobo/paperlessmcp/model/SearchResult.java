@@ -13,9 +13,11 @@ public record SearchResult(
 		List<StoragePathSummary> storagePaths,
 		String message) {
 
-	public static SearchResult from(ApiSearchResult result) {
+	public static SearchResult from(ApiSearchResult result, String publicUrl) {
 		List<DocumentSummary> documents = (result.documents() == null) ? List.of()
-				: result.documents().stream().map(DocumentSummary::from).toList();
+				: result.documents().stream()
+					.map(document -> DocumentSummary.from(document, publicUrl))
+					.toList();
 		List<TagSummary> tags = (result.tags() == null) ? List.of()
 				: result.tags().stream().map(TagSummary::from).toList();
 		List<CorrespondentSummary> correspondents = (result.correspondents() == null) ? List.of()

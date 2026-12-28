@@ -24,6 +24,7 @@ import stream.happyhobo.paperlessmcp.api.ApiTask;
 import stream.happyhobo.paperlessmcp.api.ApiTaskPage;
 import stream.happyhobo.paperlessmcp.client.PaperlessClient;
 import stream.happyhobo.paperlessmcp.client.PaperlessException;
+import stream.happyhobo.paperlessmcp.config.PaperlessProperties;
 import stream.happyhobo.paperlessmcp.model.DocumentSummary;
 import stream.happyhobo.paperlessmcp.model.TagDocumentResult;
 import stream.happyhobo.paperlessmcp.model.TagSummary;
@@ -43,9 +44,12 @@ public class UploadTools {
 
 	private final TagResolver tagResolver;
 
-	public UploadTools(PaperlessClient client, TagResolver tagResolver) {
+	private final String publicUrl;
+
+	public UploadTools(PaperlessClient client, TagResolver tagResolver, PaperlessProperties properties) {
 		this.client = client;
 		this.tagResolver = tagResolver;
+		this.publicUrl = properties.publicUrl();
 	}
 
 	@McpTool(
@@ -193,13 +197,13 @@ public class UploadTools {
 		}
 		List<TagSummary> created = resolved.createdTags().stream().map(TagSummary::from).toList();
 		if (added.isEmpty()) {
-			return new TagDocumentResult(DocumentSummary.from(current), List.of(), created,
+			return new TagDocumentResult(DocumentSummary.from(current, this.publicUrl), List.of(), created,
 					"Document " + id + " already has all requested tags; tags unchanged: " + merged + ".");
 		}
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("tags", List.copyOf(merged));
 		ApiDocument updated = this.client.patch("/api/documents/{id}/", Map.of(), body, ApiDocument.class, id);
-		return new TagDocumentResult(DocumentSummary.from(updated), List.copyOf(added), created,
+		return new TagDocumentResult(DocumentSummary.from(updated, this.publicUrl), List.copyOf(added), created,
 				"Added tag ids " + added + " to document " + id + ". Document now has tag ids " + merged + ".");
 	}
 
@@ -316,7 +320,7 @@ public class UploadTools {
 				try {
 					ApiDocument apiDocument = this.client.get("/api/documents/{id}/", Map.of(), ApiDocument.class,
 							documentIds.get(0));
-					document = DocumentSummary.from(apiDocument);
+					document = DocumentSummary.from(apiDocument, this.publicUrl);
 				}
 				catch (PaperlessException ignored) {
 					// The upload succeeded; the new document may not be readable yet.

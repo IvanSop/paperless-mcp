@@ -25,6 +25,7 @@ mcp:
 # Paperless-ngx connection. Override via environment variables.
 paperless:
   url: "${PAPERLESS_URL:http://localhost:8000}"
+  public-url: "${PAPERLESS_PUBLIC_URL:}"
   token: "${PAPERLESS_TOKEN:}"
   connect-timeout: "5s"
   read-timeout: "30s"

@@ -70,6 +70,7 @@ Set environment variables:
 | --- | --- | --- | --- |
 | `MCP_AUTH_TOKEN` | HTTP only | none | Bearer token that HTTP MCP clients must send; not needed for STDIO |
 | `PAPERLESS_URL` | no | `http://localhost:8000` | Base URL of the Paperless-ngx instance |
+| `PAPERLESS_PUBLIC_URL` | no | value of `PAPERLESS_URL` | Browser-facing base URL of Paperless-ngx, used in returned document links and `pl_system_status.url`. Set this when the MCP server reaches Paperless directly (e.g. `http://localhost:8000`) while clients use a reverse proxy (e.g. `https://paperless.example.com`) |
 | `PAPERLESS_TOKEN` | yes | none | Paperless API token, sent as `Authorization: Token <token>` |
 | `SERVER_PORT` | no | `8080` | HTTP port for the MCP server |
 
@@ -80,6 +81,10 @@ These are two separate secrets:
 - `PAPERLESS_TOKEN` is the upstream Paperless API token. It stays on the
   server, is never accepted as a tool argument, and never appears in tool
   output or errors.
+- `PAPERLESS_PUBLIC_URL` only affects links returned to clients: each
+  `DocumentSummary`/`DocumentDetail` has a `url` such as
+  `https://paperless.example.com/documents/123/details`. The MCP server still
+  uses `PAPERLESS_URL` for API calls.
 
 Startup fails with a validation error when `PAPERLESS_TOKEN` is empty, or when
 `MCP_AUTH_TOKEN` is empty in HTTP mode. The STDIO profile does not require
@@ -163,6 +168,7 @@ docker build -t paperless-mcp:latest .
 docker run -d --rm --name paperless-mcp \
   -p 8080:8080 \
   -e PAPERLESS_URL=https://paperless.example.com \
+  -e PAPERLESS_PUBLIC_URL=https://paperless.example.com \
   -e PAPERLESS_TOKEN=... \
   -e MCP_AUTH_TOKEN=... \
   paperless-mcp:latest

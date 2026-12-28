@@ -109,8 +109,8 @@ public final class StubPaperlessServer implements AutoCloseable {
 	}
 
 	public PaperlessClient client() {
-		PaperlessProperties properties = new PaperlessProperties(url(), "test-token", Duration.ofSeconds(2),
-				Duration.ofSeconds(2));
+		PaperlessProperties properties = new PaperlessProperties(url(), null, "test-token",
+				Duration.ofSeconds(2), Duration.ofSeconds(2));
 		return new PaperlessClient(properties, JsonMapper.builder().build());
 	}
 

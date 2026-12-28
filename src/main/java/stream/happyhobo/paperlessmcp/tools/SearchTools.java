@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import stream.happyhobo.paperlessmcp.api.ApiSearchResult;
 import stream.happyhobo.paperlessmcp.client.PaperlessClient;
+import stream.happyhobo.paperlessmcp.config.PaperlessProperties;
 import stream.happyhobo.paperlessmcp.model.SearchResult;
 
 /**
@@ -19,8 +20,11 @@ public class SearchTools {
 
 	private final PaperlessClient client;
 
-	public SearchTools(PaperlessClient client) {
+	private final String publicUrl;
+
+	public SearchTools(PaperlessClient client, PaperlessProperties properties) {
 		this.client = client;
+		this.publicUrl = properties.publicUrl();
 	}
 
 	@McpTool(
@@ -44,7 +48,7 @@ public class SearchTools {
 		queryParams.put("query", text);
 		Validation.putIfNotNull(queryParams, "db_only", dbOnly);
 		ApiSearchResult result = this.client.get("/api/search/", queryParams, ApiSearchResult.class);
-		return SearchResult.from(result);
+		return SearchResult.from(result, this.publicUrl);
 	}
 
 }
