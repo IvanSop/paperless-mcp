@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.idea
+.gradle
+.gradle-user-home
+build
+docs
+.env
+/application-*.yml
+/application-*.yaml
+*.md

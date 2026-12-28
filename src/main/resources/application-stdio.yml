@@ -1,0 +1,13 @@
+# STDIO transport: the MCP host spawns this process and talks JSON-RPC over stdin/stdout.
+# stdout must carry protocol messages only, so no banner and no console logs on stdout.
+spring:
+  ai:
+    mcp:
+      server:
+        stdio: true
+  main:
+    web-application-type: none
+    banner-mode: off
+
+logging:
+  config: classpath:logback-stdio.xml

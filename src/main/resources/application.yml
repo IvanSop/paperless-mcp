@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: paperless-mcp
+  # Local per-machine config (gitignored), e.g. application-isop.yml in the project root.
+  # Loaded from the working directory; absent file is ignored.
+  config:
+    import: "optional:file:./application-${user.name}.yml"
+  ai:
+    mcp:
+      server:
+        name: paperless-mcp
+        version: "0.1.0"
+        protocol: streamable
+        request-timeout: "5m"
+        instructions: >-
+          Tools for reading, searching and adding documents to a self-hosted
+          Paperless-ngx archive.
+
+# Inbound MCP authorization. Every request to this server must send
+# Authorization: Bearer <MCP_AUTH_TOKEN>. This is separate from the Paperless token below.
+mcp:
+  auth:
+    token: "${MCP_AUTH_TOKEN:}"
+
+# Paperless-ngx connection. Override via environment variables.
+paperless:
+  url: "${PAPERLESS_URL:http://localhost:8000}"
+  token: "${PAPERLESS_TOKEN:}"
+  connect-timeout: "5s"
+  read-timeout: "30s"
