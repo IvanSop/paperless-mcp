@@ -9,8 +9,8 @@ MCP server that exposes a curated Paperless-ngx toolset to LLM clients.
 
 ## Status
 
-16 tools are implemented (read/list/search, add a document, tag it; no
-deletions). The API mapping is documented in
+17 tools are implemented (read/list/search, add a document, update metadata,
+tag it; no deletions). The API mapping is documented in
 [docs/API-SURFACE.md](docs/API-SURFACE.md).
 
 | Tool | Endpoint(s) | Purpose |
@@ -31,6 +31,7 @@ deletions). The API mapping is documented in
 | `pl_list_tasks` | `GET /api/tasks/` | Follow async consumption; paginated |
 | `pl_upload_document` | `POST /api/documents/post_document/` | Multipart upload, optional metadata and tags |
 | `pl_tag_document` | `GET` + `PATCH /api/documents/{id}/` | Add tags to an existing document |
+| `pl_update_document` | `PATCH /api/documents/{id}/` | Update title, created date and other metadata |
 
 There is no delete tool and `PaperlessClient` has no delete method.
 

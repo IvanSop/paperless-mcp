@@ -6,7 +6,7 @@ Based on the Paperless-ngx REST API OpenAPI schema served at
 Scope: read/list/search documents, upload a document, tag documents. No
 deletions, no bulk edit, no workflows, mail, sharing, OCR editing or config.
 
-All 16 tools below are implemented; tool names are shown next to each endpoint.
+All 17 tools below are implemented; tool names are shown next to each endpoint.
 
 All endpoints use `Authorization: Token <PAPERLESS_TOKEN>`.
 
@@ -50,6 +50,7 @@ Notes:
 | 14 | `POST` | `/api/documents/post_document/` | Upload a document (multipart) (`pl_upload_document`) | `document` (file, required), `title`, `created`, `correspondent`, `document_type`, `storage_path`, `tags` (repeated tag ids), `archive_serial_number` |
 | 15 | `POST` | `/api/tags/` | Create a tag if missing (`pl_create_tag`) | JSON: `name` (required), `color`, `parent`, `is_inbox_tag`, `match`, `matching_algorithm` |
 | 16 | `PATCH` | `/api/documents/{id}/` | Add tags to a document (`pl_tag_document`); reads current tags and sends the merged id array | JSON: `tags` (full id array) |
+| 17 | `PATCH` | `/api/documents/{id}/` | Update document metadata (`pl_update_document`): title, created date, correspondent, document type, storage path, archive serial number; clear flags set nullable fields to null | JSON: only the fields being changed |
 
 Upload flow:
 
