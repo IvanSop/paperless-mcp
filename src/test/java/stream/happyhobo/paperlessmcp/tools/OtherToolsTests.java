@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import stream.happyhobo.paperlessmcp.StubPaperlessServer;
 import stream.happyhobo.paperlessmcp.config.PaperlessProperties;
 import stream.happyhobo.paperlessmcp.model.PagedResult;
-import stream.happyhobo.paperlessmcp.model.SearchResult;
 import stream.happyhobo.paperlessmcp.model.SystemStatusResponse;
 import stream.happyhobo.paperlessmcp.model.TaskSummary;
 
@@ -54,40 +53,6 @@ class OtherToolsTests {
 		assertThat(status.database().status()).isEqualTo("OK");
 		assertThat(status.tasks().celeryStatus()).isEqualTo("OK");
 		assertThat(status.index().status()).isEqualTo("OK");
-	}
-
-	@Test
-	void performsGlobalSearch() throws Exception {
-		this.server = new StubPaperlessServer();
-		this.server.onJson("GET", "/api/search/", """
-				{
-				  "total": 1,
-				  "documents": [{"id": 1, "title": "Invoice", "content": "x", "tags": [1]}],
-				  "tags": [{"id": 1, "name": "finance", "slug": "finance", "document_count": 1, "children": []}],
-				  "correspondents": [{"id": 2, "name": "Acme", "slug": "acme", "document_count": 1}],
-				  "document_types": [{"id": 3, "name": "Receipt", "slug": "receipt", "document_count": 1}],
-				  "storage_paths": [{"id": 4, "name": "Receipts", "path": "{{created_year}}/Receipts", "slug": "receipts", "document_count": 1}],
-				  "saved_views": [], "users": [], "groups": [], "mail_rules": [], "mail_accounts": [],
-				  "workflows": [], "custom_fields": []
-				}
-				""");
-		PaperlessProperties properties = new PaperlessProperties(this.server.url(),
-				"https://paperless.example.com", "test-token", null, null);
-		SearchTools tools = new SearchTools(this.server.client(), properties);
-
-		SearchResult result = tools.search("invoice", true);
-
-		assertThat(result.documents()).hasSize(1);
-		assertThat(result.documents().get(0).title()).isEqualTo("Invoice");
-		assertThat(result.documents().get(0).url())
-			.isEqualTo("https://paperless.example.com/documents/1/details");
-		assertThat(result.tags()).hasSize(1);
-		assertThat(result.correspondents()).hasSize(1);
-		assertThat(result.documentTypes()).hasSize(1);
-		assertThat(result.storagePaths()).hasSize(1);
-		assertThat(result.message()).contains("not paginated");
-		String decoded = URLDecoder.decode(this.server.lastRequest.get().rawQuery(), StandardCharsets.UTF_8);
-		assertThat(decoded).contains("query=invoice").contains("db_only=true");
 	}
 
 	@Test

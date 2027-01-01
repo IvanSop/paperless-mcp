@@ -6,7 +6,7 @@ Based on the Paperless-ngx REST API OpenAPI schema served at
 Scope: read/list/search documents, upload a document, tag documents. No
 deletions, no bulk edit, no workflows, mail, sharing, OCR editing or config.
 
-All 17 tools below are implemented; tool names are shown next to each endpoint.
+All 16 tools below are implemented; tool names are shown next to each endpoint.
 
 All endpoints use `Authorization: Token <PAPERLESS_TOKEN>`.
 
@@ -24,11 +24,10 @@ All endpoints use `Authorization: Token <PAPERLESS_TOKEN>`.
 | 6 | `GET` | `/api/documents/{id}/preview/` | Rendered preview (`pl_get_document_preview`) | none |
 | 7 | `GET` | `/api/documents/{id}/thumb/` | Thumbnail image (`pl_get_document_thumbnail`) | none |
 | 8 | `GET` | `/api/documents/{id}/notes/` | Notes on the document (`pl_list_document_notes`) | none |
-| 9 | `GET` | `/api/search/` | Global search across documents and taxonomies (`pl_search`) | `query` (required), `db_only` |
-| 10 | `GET` | `/api/tags/` | List/search tags to resolve names to ids (`pl_list_tags`) | `name__icontains`, `page`, `page_size`, `ordering` |
-| 11 | `GET` | `/api/correspondents/` | Resolve correspondent names to ids (`pl_list_correspondents`) | `name__icontains`, `page`, `page_size`, `ordering` |
-| 12 | `GET` | `/api/document_types/` | Resolve document type names to ids (`pl_list_document_types`) | `name__icontains`, `page`, `page_size`, `ordering` |
-| 13 | `GET` | `/api/tasks/` | Follow an upload/consumption task (`pl_list_tasks`) | `task_id`, `status`, `task_type`, `page`, `page_size` |
+| 9 | `GET` | `/api/tags/` | List/search tags to resolve names to ids (`pl_list_tags`) | `name__icontains`, `page`, `page_size`, `ordering` |
+| 10 | `GET` | `/api/correspondents/` | Resolve correspondent names to ids (`pl_list_correspondents`) | `name__icontains`, `page`, `page_size`, `ordering` |
+| 11 | `GET` | `/api/document_types/` | Resolve document type names to ids (`pl_list_document_types`) | `name__icontains`, `page`, `page_size`, `ordering` |
+| 12 | `GET` | `/api/tasks/` | Follow an upload/consumption task (`pl_list_tasks`) | `task_id`, `status`, `task_type`, `page`, `page_size` |
 
 Notes:
 
@@ -40,17 +39,15 @@ Notes:
   (Tantivy). The legacy `title_content` parameter is not exposed.
 - `/api/documents/{id}/download/`, `preview/` and `thumb/` return binary
   content, which the MCP tools expose as embedded resource/image content.
-- `/api/search/` overlaps `/api/documents/?text=...`; use the documents
-  endpoint as primary and treat global search as optional.
 
 ### Add document and tag
 
 | # | Method | Endpoint | Purpose | Key parameters / body |
 | --- | --- | --- | --- | --- |
-| 14 | `POST` | `/api/documents/post_document/` | Upload a document (multipart) (`pl_upload_document`) | `document` (file, required), `title`, `created`, `correspondent`, `document_type`, `storage_path`, `tags` (repeated tag ids), `archive_serial_number` |
-| 15 | `POST` | `/api/tags/` | Create a tag if missing (`pl_create_tag`) | JSON: `name` (required), `color`, `parent`, `is_inbox_tag`, `match`, `matching_algorithm` |
-| 16 | `PATCH` | `/api/documents/{id}/` | Add tags to a document (`pl_tag_document`); reads current tags and sends the merged id array | JSON: `tags` (full id array) |
-| 17 | `PATCH` | `/api/documents/{id}/` | Update document metadata (`pl_update_document`): title, created date, correspondent, document type, storage path, archive serial number; clear flags set nullable fields to null | JSON: only the fields being changed |
+| 13 | `POST` | `/api/documents/post_document/` | Upload a document (multipart) (`pl_upload_document`) | `document` (file, required), `title`, `created`, `correspondent`, `document_type`, `storage_path`, `tags` (repeated tag ids), `archive_serial_number` |
+| 14 | `POST` | `/api/tags/` | Create a tag if missing (`pl_create_tag`) | JSON: `name` (required), `color`, `parent`, `is_inbox_tag`, `match`, `matching_algorithm` |
+| 15 | `PATCH` | `/api/documents/{id}/` | Add tags to a document (`pl_tag_document`); reads current tags and sends the merged id array | JSON: `tags` (full id array) |
+| 16 | `PATCH` | `/api/documents/{id}/` | Update document metadata (`pl_update_document`): title, created date, correspondent, document type, storage path, archive serial number; clear flags set nullable fields to null | JSON: only the fields being changed |
 
 Upload flow:
 

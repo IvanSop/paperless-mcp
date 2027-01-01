@@ -9,7 +9,7 @@ MCP server that exposes a curated Paperless-ngx toolset to LLM clients.
 
 ## Status
 
-17 tools are implemented (read/list/search, add a document, update metadata,
+16 tools are implemented (read/list/search, add a document, update metadata,
 tag it; no deletions). The API mapping is documented in
 [docs/API-SURFACE.md](docs/API-SURFACE.md).
 
@@ -23,7 +23,6 @@ tag it; no deletions). The API mapping is documented in
 | `pl_download_document` | `GET /api/documents/{id}/download/` | Original or archived file as embedded resource |
 | `pl_get_document_preview` | `GET /api/documents/{id}/preview/` | Rendered preview as embedded resource |
 | `pl_get_document_thumbnail` | `GET /api/documents/{id}/thumb/` | Thumbnail as embedded resource |
-| `pl_search` | `GET /api/search/` | Global search across documents and taxonomies |
 | `pl_list_tags` | `GET /api/tags/` | List/search tags; paginated |
 | `pl_list_correspondents` | `GET /api/correspondents/` | List/search correspondents; paginated |
 | `pl_list_document_types` | `GET /api/document_types/` | List/search document types; paginated |
